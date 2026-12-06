@@ -11,7 +11,7 @@
 
 **Build turns a GitHub account into an engineering dashboard: 30-day contribution signal, PR and issue flow health, repository momentum and risk, and release cadence.**
 
-[Live Demo](https://github.brandonperfetti.com) · [Report Bug](https://github.com/brandonperfetti/github-commit-dashboard/issues)
+[Live Demo](https://sf-gh-build.vercel.app) · [Report Bug](https://github.com/brandonperfetti/github-commit-dashboard/issues)
 
 </div>
 
