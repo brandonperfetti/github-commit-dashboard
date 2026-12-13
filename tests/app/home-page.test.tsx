@@ -53,7 +53,7 @@ describe("home page", () => {
       language: "Go",
       pushed_at: "2026-08-30T10:00:00Z",
     });
-    const { calls } = installFetchRouter([
+    const { calls, unmatched } = installFetchRouter([
       route.contributions(
         USERNAME,
         contributionsHtml({
@@ -92,6 +92,7 @@ describe("home page", () => {
     ]);
 
     const html = await renderHome();
+    expect(unmatched).toEqual([]);
 
     // Quick snapshot card
     expect(html).toContain("12 contributions in 30 days");
@@ -114,6 +115,13 @@ describe("home page", () => {
     expect(
       calls.filter((url) => url.pathname.endsWith("/commits")).length,
     ).toBe(3);
+  });
+
+  it("records unrouted requests even when the home page handles failures", async () => {
+    const { unmatched } = installFetchRouter([]);
+    await renderHome();
+    expect(unmatched.length).toBeGreaterThan(0);
+    expect(unmatched[0].href).toMatch(/^https:\/\//);
   });
 
   it("still renders when every GitHub request fails", async () => {
