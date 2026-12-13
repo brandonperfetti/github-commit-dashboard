@@ -84,12 +84,13 @@ export type FetchRoute = {
 };
 
 /**
- * Replaces global fetch with a URL router. Any request that no route matches
- * throws, so a test cannot quietly reach the real GitHub API or fall through to
- * a fallback branch it did not mean to exercise.
+ * Replaces global fetch with a URL router. Unmatched requests are recorded and
+ * rejected without reaching the real API. When all requests should match a
+ * fixture and the subject catches fetch errors, assert that unmatched is empty.
  */
 export function installFetchRouter(routes: FetchRoute[]) {
   const calls: URL[] = [];
+  const unmatched: URL[] = [];
   const fetchMock = vi.fn(
     async (input: string | URL | Request, init?: RequestInit) => {
       const url = new URL(
@@ -102,13 +103,14 @@ export function installFetchRouter(routes: FetchRoute[]) {
       calls.push(url);
       const route = routes.find((candidate) => candidate.match(url));
       if (!route) {
+        unmatched.push(url);
         throw new Error(`Unrouted fetch in test: ${url.href}`);
       }
       return route.respond(url, init);
     },
   );
   vi.stubGlobal("fetch", fetchMock);
-  return { calls, fetchMock };
+  return { calls, fetchMock, unmatched };
 }
 
 export const route = {
