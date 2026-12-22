@@ -121,6 +121,26 @@ describe("calendar layout", () => {
   });
 });
 
+describe("minimal contribution data", () => {
+  it("handles a single zero day across calendar and weekly helpers", () => {
+    const days = makeDays([0], "2026-09-23");
+    expect(buildCalendarCells(days)).toHaveLength(7);
+    expect(buildWeeklyTotals(days)).toEqual([
+      { label: "Week 1", total: 0, range: "Sep 23 – Sep 23" },
+    ]);
+    expect(currentStreak(days)).toBe(0);
+    expect(longestStreak(days)).toBe(0);
+  });
+
+  it("returns finite sparkline coordinates for empty, single, and zero data", () => {
+    expect(buildSparklinePoints([])).toBe("");
+    expect(buildSparklinePoints(makeDays([0]))).toBe("6,66");
+    expect(buildSparklinePoints(makeDays([0, 0, 0]))).toBe(
+      "6,66 130,66 254,66",
+    );
+  });
+});
+
 describe("buildSparklinePoints", () => {
   it("scales counts into the 260x72 viewBox with 6px padding", () => {
     expect(buildSparklinePoints(makeDays([0, 5, 10]))).toBe(
