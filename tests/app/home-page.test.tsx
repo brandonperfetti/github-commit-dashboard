@@ -31,6 +31,23 @@ afterEach(() => {
 });
 
 describe("home page", () => {
+  it.each([
+    ["empty", {}],
+    ["one zero day", { "2026-09-24": 0 }],
+    ["multiple zero days", { "2026-09-23": 0, "2026-09-24": 0 }],
+  ])("renders %s contribution data safely", async (_label, days) => {
+    installFetchRouter([
+      route.contributions(USERNAME, contributionsHtml(days)),
+      route.authedRepos([]),
+      route.pinned([]),
+    ]);
+    const html = await renderHome();
+    expect(html).toContain("0 contributions in 30 days");
+    expect(html).toContain("Strongest day");
+    expect(html).toContain("0/30");
+    expect(html).not.toMatch(/NaN|Infinity/);
+  });
+
   it("renders the dashboard from stubbed GitHub responses", async () => {
     const alpha = makeRepo({
       name: "alpha",
